@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --gallery-mat: #EAE4DA;
+    --paper-ivory: #FBF9F5;
+    --paper-warm: #F4EFE6;
+    --ink-charcoal: #1E1C1A;
+    --ink-muted: #5C5751;
+    --ink-subtle: #8A837A;
+    --accent-terracotta: #9E3329;
+    --accent-gold: #9A7B4F;
+    --hairline: rgba(30, 28, 26, 0.1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    color: var(--ink-charcoal);
+    background-color: var(--gallery-mat);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--gallery-mat);
+    color: var(--ink-charcoal);
+    word-break: keep-all;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-serif-kr {
+  font-family: 'Noto Serif KR', Georgia, serif;
+}
+
+.font-sans-kr {
+  font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.canvas-linen-texture {
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(30, 28, 26, 0.018) 0px,
+      rgba(30, 28, 26, 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(30, 28, 26, 0.015) 0px,
+      rgba(30, 28, 26, 0.015) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
