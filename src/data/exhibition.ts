@@ -2,12 +2,12 @@
  * ============================================================================
  * [작품 이미지 교체 안내]
  * ============================================================================
- * 1. 실제 작품 사진(JPG/PNG/WebP)을 `/public/images/artworks/` 폴더에 저장하세요.
- *    예) /public/images/artworks/kim-mijeong-dear-my.jpg
- * 2. 아래 `ARTWORKS` 배열에서 해당 작품 객체의 `imageUrl` 속성을 추가/수정하세요.
- *    예) imageUrl: '/images/artworks/kim-mijeong-dear-my.jpg'
- * 3. `imageUrl`이 비어 있거나 undefined이면, 각 작품의 색감과 캔버스 비율에 맞춘
- *    전시 도록용 플레이스홀더 캔버스가 자동으로 표시됩니다.
+ * 1. GitHub 저장소의 `public/images/artworks/` 폴더에 아래 파일명으로
+ *    실제 작품 사진(.jpg)을 업로드하세요.
+ *    (예: public/images/artworks/kang-minjung.jpg)
+ * 2. 파일이 아직 업로드되지 않은 작품은 자동으로 전시 도록용 플레이스홀더로 표시되며,
+ *    파일을 업로드하면 별도 코드 수정 없이 즉시 실제 작품 사진이 나타납니다.
+ * 3. 파일 확장자가 .png 또는 .webp인 경우 아래 해당 작품의 imageUrl 확장자만 맞춰주세요.
  * ============================================================================
  */
 
@@ -88,7 +88,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/kang-minjung.jpg',
+    imageUrl: '/images/artworks/kang-minjung.jpg',
     palette: ['#1B7596', '#D46238', '#4E6B84', '#E8B87D'],
     note: '맑은 청록빛 바다와 붉은 지붕이 어우러진 포르투의 오후를 깊이 있는 유화 터치로 포착한 풍경화입니다.',
   },
@@ -103,7 +103,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/choi-sunhye.jpg',
+    imageUrl: '/images/artworks/choi-sunhye.jpg',
     palette: ['#3F6D7B', '#7A99A3', '#2F3D44', '#C67B70'],
     note: '차분한 청회색 도심의 빌딩 숲 사이를 지나는 사람들과 버스의 순간을 시간의 층위로 담아냈습니다.',
   },
@@ -118,7 +118,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/yang-insoon.jpg',
+    imageUrl: '/images/artworks/yang-insoon.jpg',
     palette: ['#1A6388', '#8EB8BA', '#1D332B', '#E9ECE9'],
     note: '바위를 타고 부서지는 폭포의 역동적인 물결과 하얀 포말의 울림을 생동감 있게 그려냈습니다.',
   },
@@ -133,7 +133,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'figure',
-    // imageUrl: '/images/artworks/kim-mijeong.jpg',
+    imageUrl: '/images/artworks/kim-mijeong.jpg',
     palette: ['#D89B3C', '#C44536', '#2B5B6C', '#E8D5B7'],
     note: '따뜻한 황토빛 배경과 다채로운 조각보 문양 속에 나란히 선 두 아이의 모습으로 소중한 기억과 마음을 전합니다.',
   },
@@ -148,7 +148,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/lee-youngsook.jpg',
+    imageUrl: '/images/artworks/lee-youngsook.jpg',
     palette: ['#489FD0', '#D97B9C', '#9E5A78', '#E9BAC9'],
     note: '푸른 하늘 아래 바람에 일렁이는 분홍빛 뮬리의 결을 섬세하고 서정적인 붓질로 수놓았습니다.',
   },
@@ -163,7 +163,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/kim-misun.jpg',
+    imageUrl: '/images/artworks/kim-misun.jpg',
     palette: ['#288EB0', '#315743', '#1E3F4B', '#DFC96B'],
     note: '청명한 하늘 아래 웅장하게 솟은 마터호른의 설봉과 고요한 알프스 초원의 대비를 담아냈습니다.',
   },
@@ -178,7 +178,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'landscape',
     category: 'still',
-    // imageUrl: '/images/artworks/lee-jesook.jpg',
+    imageUrl: '/images/artworks/lee-jesook.jpg',
     palette: ['#1D6B6E', '#D05348', '#25433D', '#E8DEC8'],
     note: '짙은 청록빛 잎사귀 사이로 피어난 붉고 하얀 꽃봉오리가 빛을 받아 고요히 빛납니다.',
   },
@@ -193,7 +193,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/jeong-haengja.jpg',
+    imageUrl: '/images/artworks/jeong-haengja.jpg',
     palette: ['#2F5D4A', '#D6B749', '#1B4B5A', '#88AA75'],
     note: '숲속 계곡 물결 위로 비치는 황금빛 햇살과 고요한 정적의 흐름을 투명하게 풀어냈습니다.',
   },
@@ -208,7 +208,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'landscape',
     category: 'figure',
-    // imageUrl: '/images/artworks/lee-jinhee.jpg',
+    imageUrl: '/images/artworks/lee-jinhee.jpg',
     palette: ['#79945E', '#62A8B4', '#B9644C', '#E6CFA7'],
     note: '함께 기대어 웃는 아이들의 천진난만한 표정에서 일상의 순수한 행복이 전해집니다.',
   },
@@ -223,7 +223,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'landscape',
-    // imageUrl: '/images/artworks/lee-jinsun.jpg',
+    imageUrl: '/images/artworks/lee-jinsun.jpg',
     palette: ['#2C587C', '#1D3349', '#8CA3B0', '#D9B15E'],
     note: '깊은 푸른 밤의 장막 사이로 스며든 따뜻한 불빛과 고요한 거리의 여운을 담았습니다.',
   },
@@ -238,7 +238,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'landscape',
     category: 'landscape',
-    // imageUrl: '/images/artworks/ji-sunja.jpg',
+    imageUrl: '/images/artworks/ji-sunja.jpg',
     palette: ['#387196', '#C8D3DC', '#26332D', '#D9A76A'],
     note: '코카서스 산맥의 웅장한 능선과 설산에 내려앉은 맑은 겨울 햇빛을 밀도 있게 표현했습니다.',
   },
@@ -253,7 +253,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'landscape',
     category: 'still',
-    // imageUrl: '/images/artworks/pack-miseon.jpg',
+    imageUrl: '/images/artworks/pack-miseon.jpg',
     palette: ['#6B556B', '#4A6E7D', '#352630', '#EDEAE4'],
     note: '깊은 보랏빛과 어스름한 안개 위에 고결하게 피어난 백합 한 송이로 평온한 묵상을 전합니다.',
   },
@@ -268,7 +268,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'figure',
-    // imageUrl: '/images/artworks/cho-jinsuk.jpg',
+    imageUrl: '/images/artworks/cho-jinsuk.jpg',
     palette: ['#67A4A6', '#B76D7E', '#3D787C', '#E4C688'],
     note: '잔잔한 에메랄드빛 바다를 바라보며 형형색색의 풍선을 쥔 뒷모습에 소망과 은혜의 마음을 담았습니다.',
   },
@@ -283,7 +283,7 @@ export const ARTWORKS: Artwork[] = [
     year: '2026',
     orientation: 'portrait',
     category: 'still',
-    // imageUrl: '/images/artworks/chung-youjin.jpg',
+    imageUrl: '/images/artworks/chung-youjin.jpg',
     palette: ['#93849A', '#7A252B', '#C2B7C8', '#DFC996'],
     note: '부드러운 라벤더빛 안개와 붉은 벨벳 의자, 은은한 벽등의 온기가 관람객을 조용히 초대합니다.',
   },
