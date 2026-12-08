@@ -1,8 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
-  ChevronDown,
-  ChevronUp,
   Copy,
   FileText,
   MapPin,
@@ -28,14 +26,72 @@ import { galleryMusic } from './utils/ambientMusic';
 type CategoryFilter = 'all' | 'landscape' | 'figure_still';
 
 export default function App() {
-  const [forewordOpen, setForewordOpen] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [selectedArtworkId, setSelectedArtworkId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
+  const userMutedRef = useRef(false);
 
   useEffect(() => {
+    let mounted = true;
+
+    const unlockAndPlay = async () => {
+      if (!mounted || userMutedRef.current || galleryMusic.isPlaying()) return;
+      const started = await galleryMusic.start();
+      if (mounted && started) {
+        setIsMusicPlaying(true);
+        removeUnlockListeners();
+      }
+    };
+
+    const handleFirstInteraction = (e: Event) => {
+      // 사용자가 직접 음악 토글 버튼을 누른 경우는 버튼 핸들러에 맡김
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-music-toggle="true"]')) return;
+      void unlockAndPlay();
+    };
+
+    const removeUnlockListeners = () => {
+      window.removeEventListener('pointerdown', handleFirstInteraction, true);
+      window.removeEventListener('touchstart', handleFirstInteraction, true);
+      window.removeEventListener('touchend', handleFirstInteraction, true);
+      window.removeEventListener('click', handleFirstInteraction, true);
+      window.removeEventListener('keydown', handleFirstInteraction, true);
+    };
+
+    // 1. 페이지 접속 직후 즉시 자동 재생 시도
+    void galleryMusic.start().then((started) => {
+      if (!mounted) return;
+      if (started) {
+        setIsMusicPlaying(true);
+      } else {
+        // 2. 브라우저 자동재생 정책으로 대기 상태인 경우 첫 터치/클릭 순간 즉시 재생
+        window.addEventListener('pointerdown', handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener('touchstart', handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener('touchend', handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener('click', handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+        window.addEventListener('keydown', handleFirstInteraction, {
+          capture: true,
+          passive: true,
+        });
+      }
+    });
+
     return () => {
+      mounted = false;
+      removeUnlockListeners();
       galleryMusic.stop();
     };
   }, []);
@@ -48,8 +104,15 @@ export default function App() {
   };
 
   const handleToggleMusic = async () => {
-    const nextPlaying = await galleryMusic.toggle();
-    setIsMusicPlaying(nextPlaying);
+    if (isMusicPlaying) {
+      userMutedRef.current = true;
+      galleryMusic.stop();
+      setIsMusicPlaying(false);
+    } else {
+      userMutedRef.current = false;
+      const started = await galleryMusic.start();
+      setIsMusicPlaying(started);
+    }
   };
 
   const filteredArtworks = useMemo(() => {
@@ -167,6 +230,7 @@ export default function App() {
 
           <button
             type="button"
+            data-music-toggle="true"
             onClick={handleToggleMusic}
             aria-pressed={isMusicPlaying}
             aria-label={isMusicPlaying ? '배경음악 끄기' : '배경음악 켜기'}
@@ -234,6 +298,7 @@ export default function App() {
             <div className="mt-7 flex flex-col items-center gap-4">
               <button
                 type="button"
+                data-music-toggle="true"
                 onClick={handleToggleMusic}
                 aria-pressed={isMusicPlaying}
                 className={`min-h-[44px] px-5 py-2 inline-flex items-center gap-2 text-[12.5px] font-medium border transition-colors whitespace-nowrap ${
@@ -245,12 +310,12 @@ export default function App() {
                 {isMusicPlaying ? (
                   <>
                     <Pause className="w-3.5 h-3.5" />
-                    <span>전시 배경음악 일시정지</span>
+                    <span>전시 배경음악 재생 중 (일시정지)</span>
                   </>
                 ) : (
                   <>
                     <Music className="w-3.5 h-3.5" />
-                    <span>잔잔한 피아노 선율과 함께 보기</span>
+                    <span>화면을 터치하면 배경음악이 재생됩니다</span>
                   </>
                 )}
               </button>
@@ -265,14 +330,14 @@ export default function App() {
             </div>
           </section>
 
-          {/* 2. 초대 인사말 및 서문 */}
+          {/* 2. 초대 인사말 및 서문 전문 (바로 전체 표시) */}
           <section
             id="greeting"
             className="px-6 py-11 border-b border-[#1E1C1A]/10"
           >
             <div className="text-center mb-7">
               <p className="text-[11px] tracking-[0.2em] text-[#9A7B4F] uppercase">
-                Invitation
+                Invitation & Foreword
               </p>
               <h2 className="mt-1.5 font-serif-kr text-[1.35rem] font-medium text-[#1E1C1A]">
                 초대의 말씀
@@ -285,56 +350,35 @@ export default function App() {
               ))}
             </div>
 
-            {/* 서문 전문 아코디언 토글 & 원문 리플릿 PDF 보기 */}
-            <div className="mt-7 pt-5 border-t border-[#1E1C1A]/10">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setForewordOpen((prev) => !prev)}
-                  aria-expanded={forewordOpen}
-                  aria-controls="foreword-full-content"
-                  className="min-h-[44px] px-4 py-2 inline-flex items-center gap-2 text-[13px] font-medium bg-[#F4EFE6] text-[#1E1C1A] border border-[#1E1C1A]/15 hover:border-[#9E3329]/50 hover:text-[#9E3329] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <span>{forewordOpen ? '서문 전문 접기' : '서문 전문 보기'}</span>
-                  {forewordOpen ? (
-                    <ChevronUp className="w-4 h-4" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4" />
-                  )}
-                </button>
-
-                <a
-                  href={EXHIBITION_INFO.leafletPdfPath}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] px-3 py-2 inline-flex items-center gap-1.5 text-[12.5px] text-[#5C5751] hover:text-[#9E3329] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>전시 리플릿(PDF)</span>
-                </a>
+            {/* 서문 전문 바로 표시 */}
+            <article className="mt-8 p-5 bg-[#F4EFE6]/70 border border-[#1E1C1A]/10">
+              <h3 className="font-serif-kr text-[15.5px] font-semibold text-[#1E1C1A]">
+                {FOREWORD_CONTENT.title}
+              </h3>
+              <div className="mt-4 space-y-3.5 font-serif-kr text-[13.5px] leading-[1.85] text-[#35312D]">
+                {FOREWORD_CONTENT.paragraphs.map((p, idx) => (
+                  <p key={idx}>{p}</p>
+                ))}
               </div>
+              <div className="mt-6 pt-4 border-t border-[#1E1C1A]/10 text-right font-serif-kr text-[12.5px] text-[#5C5751] space-y-1">
+                <p>{FOREWORD_CONTENT.date}</p>
+                <p className="font-medium text-[#1E1C1A]">
+                  {FOREWORD_CONTENT.author}
+                </p>
+              </div>
+            </article>
 
-              {forewordOpen && (
-                <article
-                  id="foreword-full-content"
-                  className="mt-5 p-5 bg-[#F4EFE6]/70 border border-[#1E1C1A]/10"
-                >
-                  <h3 className="font-serif-kr text-[15.5px] font-semibold text-[#1E1C1A]">
-                    {FOREWORD_CONTENT.title}
-                  </h3>
-                  <div className="mt-4 space-y-3.5 font-serif-kr text-[13.5px] leading-[1.85] text-[#35312D]">
-                    {FOREWORD_CONTENT.paragraphs.map((p, idx) => (
-                      <p key={idx}>{p}</p>
-                    ))}
-                  </div>
-                  <div className="mt-6 pt-4 border-t border-[#1E1C1A]/10 text-right font-serif-kr text-[12.5px] text-[#5C5751] space-y-1">
-                    <p>{FOREWORD_CONTENT.date}</p>
-                    <p className="font-medium text-[#1E1C1A]">
-                      {FOREWORD_CONTENT.author}
-                    </p>
-                  </div>
-                </article>
-              )}
+            {/* 원문 리플릿 PDF 보기 */}
+            <div className="mt-5 flex justify-end">
+              <a
+                href={EXHIBITION_INFO.leafletPdfPath}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[44px] px-3 py-2 inline-flex items-center gap-1.5 text-[12.5px] text-[#5C5751] hover:text-[#9E3329] transition-colors whitespace-nowrap"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>전시 리플릿 원문 보기 (PDF)</span>
+              </a>
             </div>
           </section>
 

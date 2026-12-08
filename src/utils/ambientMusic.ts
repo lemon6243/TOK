@@ -1,8 +1,7 @@
 /**
  * Web Audio API 기반의 잔잔한 갤러리 배경음악(펠트 피아노 앰비언트)
- * - 외부 음원 URL 의존성 없이 브라우저에서 즉시 재생됩니다.
- * - 부드러운 로우패스 필터와 온기 있는 잔향(Delay)을 적용해 전시 감상에 방해되지 않는
- *   차분한 겨울 피아노 선율을 연주합니다.
+ * - 페이지 진입 시 즉시 재생을 시도하며, 모바일 브라우저의 자동재생 정책으로 차단된 경우
+ *   사용자의 첫 화면 터치/클릭 순간 자동으로 오디오 컨텍스트를 활성화해 즉시 재생합니다.
  */
 
 interface NoteStep {
@@ -12,7 +11,6 @@ interface NoteStep {
   delayBeats: number;
 }
 
-// Fmaj7 - Dm9 - Bbmaj7 - C6 - Am7 - Dm7 - Gm7 - C9sus4 (따뜻하고 서정적인 진행)
 const PROGRESSION: NoteStep[][] = [
   // Measure 1: Fmaj7
   [
@@ -88,7 +86,7 @@ class GalleryAmbientPlayer {
   private measureIndex = 0;
   private playing = false;
 
-  private readonly beatSeconds = 0.88; // 느리고 차분한 약 68 BPM
+  private readonly beatSeconds = 0.88;
 
   private ensureContext() {
     if (this.ctx) return;
@@ -102,13 +100,11 @@ class GalleryAmbientPlayer {
     const master = ctx.createGain();
     master.gain.value = 0;
 
-    // 펠트 피아노 느낌의 따뜻한 로우패스 필터
     const toneFilter = ctx.createBiquadFilter();
     toneFilter.type = 'lowpass';
     toneFilter.frequency.value = 1150;
     toneFilter.Q.value = 0.7;
 
-    // 전시장 공간감을 주는 은은한 딜레이 잔향
     const delay = ctx.createDelay(1.0);
     delay.delayTime.value = 0.36;
 
@@ -137,14 +133,18 @@ class GalleryAmbientPlayer {
     this.filterNode = toneFilter;
   }
 
-  private playFeltNote(freq: number, startTime: number, duration: number, peakGain: number) {
+  private playFeltNote(
+    freq: number,
+    startTime: number,
+    duration: number,
+    peakGain: number
+  ) {
     if (!this.ctx || !this.filterNode) return;
 
     const oscMain = this.ctx.createOscillator();
     const oscWarm = this.ctx.createOscillator();
     const noteGain = this.ctx.createGain();
 
-    // 기본음(삼각파) + 옥타브 위 배음(부드러운 사인파) 조합
     oscMain.type = 'triangle';
     oscMain.frequency.setValueAtTime(freq, startTime);
 
@@ -154,7 +154,6 @@ class GalleryAmbientPlayer {
     const warmMix = this.ctx.createGain();
     warmMix.gain.value = 0.16;
 
-    // 펠트 해머 엔벨로프 (부드러운 어택 & 긴 여운)
     noteGain.gain.setValueAtTime(0.0001, startTime);
     noteGain.gain.linearRampToValueAtTime(peakGain, startTime + 0.045);
     noteGain.gain.exponentialRampToValueAtTime(peakGain * 0.42, startTime + 0.45);
@@ -193,7 +192,16 @@ class GalleryAmbientPlayer {
       if (!this.ctx || !this.masterGain) return false;
 
       if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
+        // 사용자 제스처 없이 호출된 경우 resume()이 보류될 수 있으므로 타임아웃과 함께 상태 확인
+        await Promise.race([
+          this.ctx.resume(),
+          new Promise<void>((resolve) => window.setTimeout(resolve, 150)),
+        ]);
+      }
+
+      if (this.ctx.state !== 'running') {
+        this.playing = false;
+        return false;
       }
 
       if (this.playing) return true;
