@@ -35,7 +35,11 @@ export function ArtworkFrame({
             referrerPolicy="no-referrer"
             loading="lazy"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className={`w-full h-full transition-transform duration-300 ${
+              size === 'modal'
+                ? 'object-contain'
+                : 'object-cover group-hover:scale-[1.02]'
+            }`}
           />
         ) : (
           /* 실제 작품 사진 교체 전 도록용 캔버스 플레이스홀더 */

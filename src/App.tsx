@@ -373,7 +373,7 @@ export default function App() {
                       : 'text-[#5C5751] hover:text-[#1E1C1A]'
                   }`}
                 >
-                  전체 (14)
+                  전체 ({ARTWORKS.length})
                 </button>
                 <button
                   type="button"
@@ -386,7 +386,7 @@ export default function App() {
                       : 'text-[#5C5751] hover:text-[#1E1C1A]'
                   }`}
                 >
-                  풍경 (8)
+                  풍경 ({ARTWORKS.filter((a) => a.category === 'landscape').length})
                 </button>
                 <button
                   type="button"
@@ -399,7 +399,7 @@ export default function App() {
                       : 'text-[#5C5751] hover:text-[#1E1C1A]'
                   }`}
                 >
-                  인물 · 정물 (6)
+                  인물 · 정물 ({ARTWORKS.filter((a) => a.category !== 'landscape').length})
                 </button>
               </div>
             </div>
